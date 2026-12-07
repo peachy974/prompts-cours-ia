@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts Claude + mes IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday, atelier pratique sur téléphone, pendant le cours
+   IDEA les fiches d'exercice du deck « Claude + mes IA », en version poche
+   PICTURE la boîte du prompt prête à copier, gros bouton, comme le bandeau marine du deck
+   COLOUR crème du deck, marine, terracotta pour l'action, post-it jaune pour les réponses
+   TYPE Verdana grasse comme les titres du deck + Source Sans 3
+   LAYOUT une colonne de fiches, une par exercice ; deux colonnes au-dessus de 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2ede3,#121829);--card:light-dark(#ffffff,#1c2440);--ink:light-dark(#1f2a4a,#eef0f6);
+--soft:light-dark(#6f6a60,#aab1c6);--navy:light-dark(#1f2a4a,#0b1020);--accent:light-dark(#c9654b,#e58466);
+--line:light-dark(#e4ddd0,#2c3658);--green:light-dark(#e4f0d8,#22342a);--note:light-dark(#fdeca0,#4a4220);--noteink:light-dark(#a9372a,#ffd9a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Verdana,"DejaVu Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px)}
+h2{font-size:clamp(22px,4vw,28px)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,16px)}
+header p{color:var(--soft);margin:.5em 0 0;max-width:60ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.jump a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.grid{display:grid;gap:20px;margin-top:26px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ex4{grid-column:1/-1;order:3}}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:14px;transition:box-shadow .4s}
+.ex.on{box-shadow:0 0 0 3px var(--accent)}
+.tag{align-self:flex-start;background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.ask{margin:0;font-weight:600}
+.box{background:var(--navy);color:#f4f1ea;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.box.green{background:var(--green);color:var(--ink)}
+.box small{font-size:13px;font-weight:700;color:#f0a58f}
+.box.green small{color:var(--accent)}
+.box pre{margin:0;white-space:pre-wrap;font:inherit;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.box.big pre{font-style:italic;font-size:clamp(19px,3vw,24px)}
+button,.ia{font:inherit;font-weight:700;font-size:16px;min-height:46px;border-radius:12px;border:0;cursor:pointer;padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.ia:focus-visible,.jump a:focus-visible,summary:focus-visible,.dot:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.copy{background:var(--accent);color:#fff;align-self:flex-start}
+.copy.ok{background:#3d8b5a}
+.box.green .copy{align-self:flex-start}
+.ias{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ia{background:var(--card);color:var(--ink);border:2px solid var(--line);justify-content:flex-start}
+.ia b{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;color:#fff;font-size:14px}
+.ia span{display:flex;flex-direction:column;line-height:1.15}
+.ia em{font-style:normal;font-weight:400;font-size:13px;color:var(--soft)}
+.hint{color:var(--soft);font-size:15px;margin:0}
+ol.steps{margin:0;padding-left:1.3em}
+ol.steps li{margin:.15em 0}
+ol.steps strong{color:var(--accent)}
+details{border-radius:14px;background:var(--note);color:var(--noteink)}
+summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px;list-style-position:inside}
+details pre{margin:0;padding:0 18px 16px;white-space:pre-wrap;font:600 18px/1.45 "Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+table{border-collapse:collapse;width:100%}
+th,td{padding:9px 6px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:15px}
+td:first-child{font-weight:600}
+.dots{display:flex;gap:4px;flex-wrap:nowrap}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:transparent;padding:0;min-height:0}
+.dot.f{background:var(--accent);border-color:var(--accent)}
+.scroll{overflow-x:auto}
+footer{color:var(--soft);font-size:15px;padding-top:24px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0}.stack td::before{content:attr(data-l);font-weight:400;color:var(--soft)}.stack td:first-child::before{content:none}.dot{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.ex{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Les prompts du cours</h1>
+<p>Atelier « Claude + mes IA ». Touchez <strong>Copier</strong>, ouvrez l'IA, collez. Les exercices 1 et 3 se font directement à l'écran.</p>
+<nav class="jump"><a href="#ex2">Exercice 2 · Le prompt</a><a href="#ex4">Exercice 4 · Trois IA</a><a href="#ex5">Exercice 5 · Consigne d'agent</a></nav>
+</header>
+
+<main class="grid">
+
+<section class="ex" id="ex2">
+<span class="tag">Exercice 2 · 5 min</span>
+<h2>Le prompt qui marche</h2>
+<p class="ask">À vous : réécrivez « Aide-moi pour mon CV » avec les 4 ingrédients.</p>
+<div class="box">
+<small>Le modèle à 4 ingrédients</small>
+<pre id="p2a">Rôle : Tu es community manager d'iShop Saint-Gilles.
+Contexte : Nouveau MacBook Pro en boutique cette semaine.
+Tâche : Écris un post Instagram de 3 lignes.
+Format : Ton chaleureux, 3 emojis max, finis par une question.</pre>
+<button class="copy" data-copy="p2a">Copier</button>
+</div>
+<div class="box green">
+<small>Votre trame à compléter</small>
+<pre id="p2b">Rôle : Tu es …
+Contexte : Je …
+Tâche : …
+Format : …</pre>
+<button class="copy" data-copy="p2b">Copier la trame</button>
+</div>
+<details><summary>Voir une réponse possible</summary>
+<pre id="p2c">Tu es recruteur dans le commerce.
+Je postule comme vendeur chez iShop.
+Réécris mon CV (collé dessous).
+Une page, des puces, ton pro.</pre>
+</details>
+</section>
+
+<section class="ex ex4" id="ex4">
+<span class="tag">Exercice 4 · 10 min</span>
+<h2>Même question, trois IA</h2>
+<div class="box big">
+<small>Le prompt</small>
+<pre id="p4">Donne-moi 3 idées de sortie ce week-end à La Réunion avec des enfants, avec les horaires.</pre>
+<button class="copy" data-copy="p4">Copier la question</button>
+</div>
+<p class="hint">Chaque bouton copie la question et ouvre l'IA : il ne reste qu'à coller et envoyer.</p>
+<div class="ias">
+<a class="ia" data-copy="p4" href="https://claude.ai/new" target="_blank" rel="noopener"><b style="background:#d97757">C</b><span>Claude<em>copier + ouvrir</em></span></a>
+<a class="ia" data-copy="p4" href="https://chat.deepseek.com/" target="_blank" rel="noopener"><b style="background:#4d6bfe">D</b><span>DeepSeek<em>copier + ouvrir</em></span></a>
+<a class="ia" data-copy="p4" id="grok" href="https://grok.com/" target="_blank" rel="noopener"><b style="background:#111">G</b><span>Grok<em>question déjà tapée</em></span></a>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Ma grille</th><th>Claude</th><th>DeepSeek</th><th>Grok</th></tr></thead>
+<tbody id="grid"></tbody>
+</table>
+</div>
+<p class="hint">Touchez les ronds pour noter de 1 à 5. Vos notes restent sur votre téléphone.</p>
+</section>
+
+<section class="ex" id="ex5">
+<span class="tag">Exercice 5 · 10 min</span>
+<h2>Écris ta consigne d'agent</h2>
+<p class="ask">À vous : écrivez la consigne d'un agent qui surveille la météo marine avant une sortie en bateau.</p>
+<ol class="steps">
+<li><strong>Objectif</strong> : ce qu'il doit faire, et quand.</li>
+<li><strong>Contraintes</strong> : ce qu'il ne doit pas faire, le format.</li>
+<li><strong>Vérification</strong> : comment il prouve que c'est juste.</li>
+<li><strong>Feu vert</strong> : « Attends mon accord avant de… »</li>
+</ol>
+<div class="box green">
+<small>Exemple pour Hermes</small>
+<pre id="p5a">1 Objectif : chaque lundi à 8 h, liste les nouveautés Apple de la semaine.
+2 Contraintes : 5 lignes maximum, sources officielles uniquement.
+3 Vérification : mets le lien de chaque info.
+4 Ne publie rien sans mon feu vert.</pre>
+<button class="copy" data-copy="p5a">Copier l'exemple</button>
+</div>
+<div class="box">
+<small>Votre trame à compléter</small>
+<pre id="p5b">1 Objectif : …
+2 Contraintes : …
+3 Vérification : …
+4 Feu vert : attends mon accord avant de …</pre>
+<button class="copy" data-copy="p5b">Copier la trame</button>
+</div>
+<details><summary>Voir une réponse possible</summary>
+<pre>Agent météo marine :
+1 La veille de chaque sortie, à 18 h : vent, houle, vigilance à Saint-Gilles.
+2 3 lignes max, sources officielles.
+3 L'heure et le lien de chaque prévision.
+4 Rien d'annulé ni de réservé sans mon feu vert.</pre>
+</details>
+</section>
+
+</main>
+<footer>Avant de coller un document perso (un CV par exemple), retirez votre adresse et votre téléphone. Jamais de mot de passe dans une IA.</footer>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+async function copy(id,btn){
+  const t=document.getElementById(id).textContent;
+  try{await navigator.clipboard.writeText(t);if(btn&&btn.tagName==='BUTTON'){const o=btn.textContent;btn.textContent='Copié ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1800)}}
+  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r);if(btn&&btn.tagName==='BUTTON')btn.textContent='Texte sélectionné : copiez-le'}
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy,b)));
+$('#grok').href='https://grok.com/?q='+encodeURIComponent($('#p4').textContent);
+
+const crit=['Les infos sont-elles justes ?','Cite-t-il ses sources ?','Est-ce clair et utile ?','Ma note sur 5'];
+const ias=['claude','deepseek','grok'];
+let st={};try{st=JSON.parse(localStorage.getItem('notes-ex4')||'{}')}catch(e){}
+const nm={claude:'Claude',deepseek:'DeepSeek',grok:'Grok'};
+const cell=(r,a)=>'<td data-l="'+nm[a]+'"><div class="dots">'+[1,2,3,4,5].map(n=>'<button class="dot'+((st[r+a]||0)>=n?' f':'')+'" data-k="'+r+a+'" data-n="'+n+'" aria-label="'+n+' sur 5"></button>').join('')+'</div></td>';
+const draw=()=>{$('#grid').innerHTML=crit.map((c,r)=>'<tr><td>'+c+'</td>'+ias.map(a=>cell(r,a)).join('')+'</tr>').join('')};
+draw();
+$('#grid').addEventListener('click',e=>{const d=e.target.closest('.dot');if(!d)return;const k=d.dataset.k,n=+d.dataset.n;st[k]=st[k]===n?0:n;try{localStorage.setItem('notes-ex4',JSON.stringify(st))}catch(err){}draw()});
+
+const focus=()=>{document.querySelectorAll('.ex').forEach(x=>x.classList.remove('on'));const id=location.hash.slice(1);const el=id&&document.getElementById(id);if(el){el.classList.add('on');el.scrollIntoView({block:'start'})}};
+addEventListener('hashchange',focus);focus();
+}
+</script>
+</body>
+</html>
