@@ -175,8 +175,12 @@ Une page, des puces, ton pro.</pre>
 const $=s=>document.querySelector(s);
 async function copy(id,btn){
   const t=document.getElementById(id).textContent;
-  try{await navigator.clipboard.writeText(t);if(btn&&btn.tagName==='BUTTON'){const o=btn.textContent;btn.textContent='Copié ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1800)}}
-  catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r);if(btn&&btn.tagName==='BUTTON')btn.textContent='Texte sélectionné : copiez-le'}
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  if(!btn||btn.tagName!=='BUTTON')return;
+  if(ok){const o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent='Copié ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1800)}
+  else{const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Texte sélectionné : copiez-le'}
 }
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy,b)));
 $('#grok').href='https://grok.com/?q='+encodeURIComponent($('#p4').textContent);
