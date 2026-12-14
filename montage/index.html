@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier montage · Claude + Final Cut Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Même charte que la page du cours « Claude + mes IA » : crème, marine, terracotta, post-it jaune */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2ede3,#121829);--card:light-dark(#ffffff,#1c2440);--ink:light-dark(#1f2a4a,#eef0f6);
+--soft:light-dark(#6f6a60,#aab1c6);--navy:light-dark(#1f2a4a,#0b1020);--accent:light-dark(#c9654b,#e58466);
+--line:light-dark(#e4ddd0,#2c3658);--green:light-dark(#e4f0d8,#22342a);--note:light-dark(#fdeca0,#4a4220);--noteink:light-dark(#a9372a,#ffd9a8)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Verdana,"DejaVu Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,46px)}
+h2{font-size:clamp(22px,4vw,28px)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(22px,4vw,48px) max(4vw,16px)}
+header p{color:var(--soft);margin:.5em 0 0;max-width:62ch}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.jump a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.grid{display:grid;gap:20px;margin-top:26px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:14px;transition:box-shadow .4s}
+.ex.on{box-shadow:0 0 0 3px var(--accent)}
+.tag{align-self:flex-start;background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.ask{margin:0;font-weight:600}
+.box{background:var(--navy);color:#f4f1ea;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.box.green{background:var(--green);color:var(--ink)}
+.box small{font-size:13px;font-weight:700;color:#f0a58f}
+.box.green small{color:var(--accent)}
+.box pre{margin:0;white-space:pre-wrap;font:inherit;font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.code{background:#1d1f24;color:#e8e8e8;border-radius:14px;padding:16px 18px;overflow-x:auto}
+.code pre{margin:0;font:14px/1.9 Menlo,ui-monospace,monospace;white-space:pre}
+@media(max-width:520px){.code{padding:12px}.code pre{font-size:13px;line-height:1.7;white-space:pre-wrap}}
+.code .k{color:#ff7ab2}.code .a{color:#9fd4ff}.code .v{color:#ffb26b}
+button,.ia{font:inherit;font-weight:700;font-size:16px;min-height:46px;border-radius:12px;border:0;cursor:pointer;padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.ia:focus-visible,.jump a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.copy{background:var(--accent);color:#fff;align-self:flex-start}
+.copy.ok{background:#3d8b5a}
+.ia{background:var(--card);color:var(--ink);border:2px solid var(--line);justify-content:flex-start;align-self:flex-start}
+.ia b{width:26px;height:26px;border-radius:7px;flex:none;display:grid;place-items:center;color:#fff;font-size:14px;background:#d97757}
+.ia span{display:flex;flex-direction:column;line-height:1.15}
+.ia em{font-style:normal;font-weight:400;font-size:13px;color:var(--soft)}
+.hint{color:var(--soft);font-size:15px;margin:0}
+ol.steps{margin:0;padding-left:1.3em}
+ol.steps li{margin:.25em 0}
+ol.steps strong{color:var(--accent)}
+.legend{font-size:15px;color:var(--soft);margin:0}
+.legend code{font:600 14px Menlo,ui-monospace,monospace;color:var(--ink)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checks label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.checks input{width:22px;height:22px;accent-color:#3d8b5a;flex:none}
+.checks input:checked+span{text-decoration:line-through;color:var(--soft)}
+.traps{margin:0;padding-left:0;list-style:none;display:grid;gap:4px}
+.traps li::before{content:"✗  ";color:var(--accent);font-weight:700}
+details{border-radius:14px;background:var(--note);color:var(--noteink)}
+summary{cursor:pointer;padding:12px 16px;font-weight:700;min-height:44px;list-style-position:inside}
+details pre,details ol{margin:0;padding:0 18px 16px;white-space:pre-wrap;font:600 18px/1.45 "Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+details ol{padding-left:2.4em}
+footer{color:var(--soft);font-size:15px;padding-top:24px}
+@media(prefers-reduced-motion:reduce){.ex{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Atelier montage</h1>
+<p>Cours « Claude + Final Cut Pro ». Les consignes des exercices 2, 3 et 5. Les exercices 1 et 4 et le quiz se font directement à l'écran.</p>
+<nav class="jump"><a href="#ex2">Exercice 2 · Tes 3 plans</a><a href="#ex3">Exercice 3 · La recette XML</a><a href="#ex5">Exercice 5 · Ton prompt</a></nav>
+</header>
+
+<main class="grid">
+
+<section class="ex" id="ex2">
+<span class="tag">Exercice 2 · 10 min</span>
+<h2>Filme tes 3 plans</h2>
+<p class="ask">Avec votre téléphone, ici, maintenant. Cochez au fur et à mesure.</p>
+<ul class="checks" id="c2">
+<li><label><input type="checkbox"><span><strong>Choisissez un sujet</strong> : un objet sur la table, un voisin qui écrit, la vitrine…</span></label></li>
+<li><label><input type="checkbox"><span><strong>Plan large</strong> : on voit où on est. 5 secondes.</span></label></li>
+<li><label><input type="checkbox"><span><strong>Plan moyen</strong> : on voit ce qui se passe. 5 secondes.</span></label></li>
+<li><label><input type="checkbox"><span><strong>Plan serré</strong> : le détail qui raconte. 5 secondes.</span></label></li>
+<li><label><input type="checkbox"><span><strong>Montez-les</strong> dans l'ordre, avec iMovie (gratuit) ou Final Cut : 15 secondes.</span></label></li>
+</ul>
+<div class="box">
+<small>Les pièges</small>
+<ul class="traps">
+<li>Le plan trop court (moins de 3 secondes)</li>
+<li>Le zoom avec les doigts : approchez-vous plutôt</li>
+<li>Le contre-jour : une fenêtre derrière le sujet</li>
+<li>Un plan en vertical, un autre en horizontal</li>
+</ul>
+</div>
+<p class="hint">Montrez le résultat à votre voisin : comprend-il où on est, et ce qu'on regarde ?</p>
+</section>
+
+<section class="ex" id="ex3">
+<span class="tag">Exercice 3 · 5 min</span>
+<h2>Lis la recette</h2>
+<p class="ask">Voici un petit fichier XML, en version simplifiée. Retrouvez le montage !</p>
+<div class="code"><pre><span class="k">&lt;spine&gt;</span>
+  <span class="k">&lt;asset-clip</span> <span class="a">name</span>=<span class="v">"Vendeuse"</span> <span class="a">offset</span>=<span class="v">"0s"</span> <span class="a">duration</span>=<span class="v">"12s"</span><span class="k">/&gt;</span>
+  <span class="k">&lt;asset-clip</span> <span class="a">name</span>=<span class="v">"iPad Air"</span> <span class="a">lane</span>=<span class="v">"1"</span> <span class="a">offset</span>=<span class="v">"4s"</span> <span class="a">duration</span>=<span class="v">"3s"</span><span class="k">/&gt;</span>
+  <span class="k">&lt;title</span> <span class="a">name</span>=<span class="v">"Bandeau"</span> <span class="a">lane</span>=<span class="v">"2"</span> <span class="a">offset</span>=<span class="v">"1s"</span> <span class="a">duration</span>=<span class="v">"4s"</span><span class="k">&gt;</span>
+      iShop Saint-Gilles<span class="k">&lt;/title&gt;</span>
+  <span class="k">&lt;asset-clip</span> <span class="a">name</span>=<span class="v">"Façade"</span> <span class="a">offset</span>=<span class="v">"12s"</span> <span class="a">duration</span>=<span class="v">"6s"</span><span class="k">/&gt;</span>
+<span class="k">&lt;/spine&gt;</span></pre></div>
+<p class="legend"><code>offset</code> = début · <code>duration</code> = durée · <code>lane</code> = étage au-dessus de la ligne principale</p>
+<ol class="steps">
+<li>Combien de plans dans la ligne principale ?</li>
+<li>Lequel est un plan de coupe ?</li>
+<li>Quand le bandeau apparaît-il, et combien de temps ?</li>
+<li>Combien de secondes dure la vidéo ?</li>
+</ol>
+<details><summary>Voir les réponses</summary>
+<ol>
+<li>2 plans : Vendeuse, puis Façade.</li>
+<li>iPad Air : lane 1, il est posé au-dessus (de 4 à 7 s).</li>
+<li>À 1 s, pendant 4 s.</li>
+<li>12 + 6 = 18 secondes.</li>
+</ol>
+</details>
+</section>
+
+<section class="ex wide" id="ex5">
+<span class="tag">Exercice 5 · 10 min</span>
+<h2>Ton prompt de montage</h2>
+<p class="ask">À vous : le prompt d'une Story de 15 s sur votre week-end (ou votre commerce), avec les 5 ingrédients.</p>
+<ol class="steps">
+<li><strong>Les rushes</strong> : où sont-ils ? Combien ? Filmés avec quoi ?</li>
+<li><strong>Le format</strong> : Reel, Short ou Story ? 9:16, combien de secondes ?</li>
+<li><strong>Le style</strong> : rapide ou calme ? Quelle musique ?</li>
+<li><strong>Les textes</strong> : l'accroche, les bandeaux, les sous-titres.</li>
+<li><strong>La sécurité</strong> : « Ne touche pas à mes originaux. »</li>
+</ol>
+<div class="box green">
+<small>Exemple : un Reel boutique</small>
+<pre id="p5a">Tu es mon assistant monteur. Mes 4 vidéos iPhone de la boutique sont dans le dossier « Boutique ». Fais un Reel vertical 9:16 de 20 s, rythmé, coupé sur la musique. Accroche dès la 1re seconde : « Nouveautés Apple ». Un bandeau par produit. Ne modifie pas mes fichiers : livre un nouveau projet Final Cut.</pre>
+<button class="copy" data-copy="p5a">Copier l'exemple</button>
+</div>
+<div class="box">
+<small>Votre trame à compléter</small>
+<pre id="p5b">Tu es mon assistant monteur.
+1 Les rushes : …
+2 Le format : Story 9:16 de 15 secondes.
+3 Le style : …
+4 Les textes : accroche « … », sous-titres.
+5 Ne touche pas à mes originaux, montre-moi avant.
+Fais-moi le découpage plan par plan : durée, image, texte à l'écran.</pre>
+<button class="copy" data-copy="p5b">Copier la trame</button>
+</div>
+<p class="hint">Complétez la trame dans vos Notes, puis collez-la dans Claude : il vous rend un plan de tournage, plan par plan.</p>
+<a class="ia" data-copy="p5b" href="https://claude.ai/new" target="_blank" rel="noopener"><b>C</b><span>Claude<em>copier la trame + ouvrir</em></span></a>
+<details><summary>Voir une réponse possible</summary>
+<pre>Ma Story « dimanche à l'Hermitage » :
+1 rushes : dossier « Week-end », 12 vidéos iPhone
+2 Story 9:16, 15 s, 5 plans de 3 s
+3 calme, musique douce
+4 accroche « Mon dimanche à l'Hermitage », sous-titres
+5 ne touche pas aux originaux, montre-moi avant</pre>
+</details>
+</section>
+
+</main>
+<footer>Avant d'envoyer des vidéos à une IA : pas de visages ni de plaques d'immatriculation sans accord, et gardez toujours une copie de vos originaux.</footer>
+</div>
+
+<script>
+{
+async function copy(id,btn){
+  const t=document.getElementById(id).textContent;
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  if(!btn||btn.tagName!=='BUTTON')return;
+  if(ok){const o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent='Copié ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok')},1800)}
+  else{const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Texte sélectionné : copiez-le'}
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copy(b.dataset.copy,b)));
+
+const boxes=[...document.querySelectorAll('#c2 input')];
+let st=[];try{st=JSON.parse(localStorage.getItem('montage-ex2')||'[]')}catch(e){}
+boxes.forEach((b,i)=>{b.checked=!!st[i];b.addEventListener('change',()=>{try{localStorage.setItem('montage-ex2',JSON.stringify(boxes.map(x=>x.checked)))}catch(e){}})});
+
+const focus=()=>{document.querySelectorAll('.ex').forEach(x=>x.classList.remove('on'));const id=location.hash.slice(1);const el=id&&document.getElementById(id);if(el){el.classList.add('on');el.scrollIntoView({block:'start'})}};
+addEventListener('hashchange',focus);focus();
+}
+</script>
+</body>
+</html>
